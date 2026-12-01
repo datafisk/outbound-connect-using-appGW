@@ -1,6 +1,6 @@
 # Oracle RAC High Availability Testing: XStream CDC Connector (XStream only)
 
-> **Scope: this document covers the Oracle XStream CDC Source connector only.** It does not apply to the Oracle JDBC Source connector, which behaves differently (it polls and reconnects per query, with no long-lived outbound-server session tied to an instance). JDBC results, if and when tested, belong in a separate `HA-TESTING-JDBC.md`. Earlier JDBC observations are not repeated here.
+> **Scope: this document covers the Oracle XStream CDC Source connector only.** It does not apply to the LogMiner-based Oracle CDC Source connector ([HA-TESTING-LOGMINER.md](../../oracle-rac-logminer/docs/HA-TESTING-LOGMINER.md)) or the Oracle JDBC Source connector ([HA-TESTING-JDBC.md](../../oracle-rac-jdbc/docs/HA-TESTING-JDBC.md)), which behave differently. See [CONNECTOR-COMPARISON.md](../../oracle-rac/docs/CONNECTOR-COMPARISON.md) for all three side by side.
 
 ## Summary
 
@@ -113,7 +113,7 @@ The AppGW TCP probe cannot detect this condition (it only tests that the port ac
 
 ## Network issue found during testing: overlapping prefix
 
-Intermittent `ORA-12170` and lost flows to one VIP were caused by the OCI prefix `10.99.0.0/16` also being listed on a second site-to-site connection (a GCP local network gateway) on the same Azure hub gateway. Traffic to 10.99.x.x was then load shared or misrouted across two tunnels. Removing the overlapping prefix from the unrelated connection fixed direct VM to VIP reachability (100%).
+Intermittent `ORA-12170` and lost flows to one VIP were caused by the OCI prefix `10.0.0.0/16` also being listed on a second site-to-site connection (a GCP local network gateway) on the same Azure hub gateway. Traffic to 10.99.x.x was then load shared or misrouted across two tunnels. Removing the overlapping prefix from the unrelated connection fixed direct VM to VIP reachability (100%).
 
 If a connector fails sporadically on only some connections, test each backend directly from a VM in the AppGW subnet before blaming Oracle or the connector.
 
@@ -157,7 +157,7 @@ Conclusions:
 - XStream placement was recorded before HB7 only (the pre-test query for the other runs failed on shell escaping). Placement for HB6, HB8 and HB10 is inferred from the outcome.
 - Graceful stop (`oci db node stop`) is an OS shutdown, so the database shuts down cleanly. Only HB10 was an abrupt failure.
 - Unattended recovery was observed for at most 63 minutes.
-- The earlier JDBC Source connector observations (VIP failover with zero downtime, auto-recovery about 6 minutes after a full cluster restart) came from a previous run with status polling only and have not been repeated with the same measurement here. The JDBC connector reconnects per poll, so it is less sensitive to outbound-server placement than XStream.
+- JDBC and LogMiner connector results are in their own documents and were measured with the same method.
 
 ## Related documentation
 
